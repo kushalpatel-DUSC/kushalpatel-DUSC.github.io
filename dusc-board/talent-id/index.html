@@ -1,0 +1,1487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kT/v2b9WFSjWN02SbPrG8vOebXKX5ZpuATEXoA8Jajc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>DUSC Talent ID players</title>
+<link rel="icon" href="../favicon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* This page holds no player data: it is the sign-in, the Admin panel and the code that draws what vault.json holds
+   once a password opens it. */
+:root{ /* The Talent ID player board, locked. Same look as the board on claude.ai: DUSC's own colours and faces, as on dusc.net. Navy band with chalk pitch markings and the club crest, an orange rule under it, light blue for small labels on navy. White sheets on a cool grey page. Colour in the data is spent only on position groups, and none of them is orange. */
+  --page:#f2f4f8;--surface:#fff;--surface-2:#f3f6fb;--ink:#0e1535;--ink-2:#525c75;--line:#dce2ec;--line-2:#b9c3d6;
+  --pitch:#023471;--pitch-ink:#fff;--pitch-dim:#c3d0e6;--pitch-line:rgba(255,255,255,.2);--sky:#8fcdf0;--hot:#fa6b0d;--hot-wash:#ffefe2;--hot-ink:#9c4005;
+  --accent:#023471;--accent-wash:#e3f0fa;--bar:#7b879e;--focus:#1565c0;
+  --gk:#257de0;--def:#00b894;--mid:#f2a600;--wide:#ee7fac;--fwd:#6a4ce2;--unk:#a3aab8;--warn:#fbb315;--crit:#dc3c3d;
+  --display:"Montserrat","Helvetica Neue",Arial,sans-serif;--body:"Source Sans 3","Source Sans Pro","Helvetica Neue",Arial,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --page:#070c1b;--surface:#101833;--surface-2:#16203f;--ink:#e7ebf1;--ink-2:#9ba7c2;--line:#212c4d;--line-2:#36446e;
+  --hot-wash:#3a1f0c;--hot-ink:#ffb27a;--accent:#8fcdf0;--accent-wash:#12284d;--bar:#8894ae;--focus:#8fcdf0;
+  --gk:#338ced;--def:#00a888;--mid:#d28e05;--wide:#e24d8b;--fwd:#9887ef;--unk:#6a7590;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --page:#070c1b;--surface:#101833;--surface-2:#16203f;--ink:#e7ebf1;--ink-2:#9ba7c2;--line:#212c4d;--line-2:#36446e;
+  --hot-wash:#3a1f0c;--hot-ink:#ffb27a;--accent:#8fcdf0;--accent-wash:#12284d;--bar:#8894ae;--focus:#8fcdf0;
+  --gk:#338ced;--def:#00a888;--mid:#d28e05;--wide:#e24d8b;--fwd:#9887ef;--unk:#6a7590;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--page);color:var(--ink);font:16px/1.45 var(--body);-webkit-text-size-adjust:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}button,input,select{font:inherit;color:inherit}[hidden]{display:none!important}
+h2{font:700 12.5px/1.2 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin:0;text-wrap:balance}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.pitch{background:var(--pitch) repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 90px,transparent 90px 180px);color:var(--pitch-ink);overflow:hidden;border-bottom:4px solid var(--hot)}
+.pitch-in{display:flex;align-items:center;justify-content:space-between;gap:28px;padding-top:26px;padding-bottom:26px}
+.brand{display:flex;align-items:center;gap:22px;min-width:0}
+.crest{flex:none;width:112px;height:112px;border-radius:50%;background:#fff;padding:2px} /* the crest as dusc.net serves it, unaltered, on the white it sits on there */
+.ident{min-width:0}
+.eyebrow{margin:0 0 8px;font:700 12px/1.3 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--sky)}
+h1{margin:0;font:800 clamp(30px,4.6vw,50px)/1.04 var(--display);letter-spacing:-.015em;text-wrap:balance}
+.sub{margin:10px 0 0;font-size:17px;color:var(--pitch-ink)}
+.fresh{margin:5px 0 0;font-size:14.5px;color:var(--pitch-dim);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.fresh .late{display:inline-flex;gap:5px;align-items:center;padding:1px 8px;border-radius:999px;background:rgba(0,0,0,.3);color:var(--pitch-ink);font-weight:600}
+.fresh .late::before{content:"▲";color:var(--warn);font-size:10px}
+.fresh span+span::before{content:"·";margin-right:10px}
+/* the halfway line and centre circle: the player count stands on the centre spot */
+.centre{position:relative;flex:none;width:168px;height:168px;display:grid;place-items:center}
+.centre::before{content:"";position:absolute;left:50%;top:-400px;bottom:-400px;border-left:2px solid var(--pitch-line)}
+.circle{position:relative;width:100%;height:100%;border:2px solid var(--pitch-line);border-radius:50%;background:var(--pitch);display:grid;place-content:center;justify-items:center;gap:4px}
+.circle strong{font:700 50px/1 var(--display);letter-spacing:-.02em}
+.circle span{font:700 11.5px/1 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--sky)}
+@media (max-width:640px){.pitch-in{gap:14px;padding-top:20px;padding-bottom:20px}.brand{flex-direction:column;align-items:flex-start;gap:12px}.crest{width:64px;height:64px}.centre{width:104px;height:104px}.circle strong{font-size:36px}.sub{font-size:15.5px}.fresh{display:grid;gap:2px}.fresh span+span::before{content:none}}
+.sessions{padding-top:24px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:12px;margin-top:12px}
+.tile{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 14px;text-align:left;padding:14px 16px 14px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.tile:hover{border-color:var(--line-2)}
+.tile[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-wash)}
+.cal{display:grid;justify-items:center;width:52px;padding:8px 0 7px;border-radius:7px;background:var(--pitch);color:var(--pitch-ink)}
+.cal .mon{font:700 10.5px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--sky)}
+.cal .day{font:800 22px/1.1 var(--display)}
+.tile .info{min-width:0}
+.tile .when{display:block;font-weight:600}
+.tile .who{display:block;font-size:14.5px;color:var(--ink-2)}
+.tile .num{text-align:right;font-size:13.5px;color:var(--ink-2);line-height:1.15}
+.tile .num strong{display:block;font:700 27px/1 var(--display);letter-spacing:-.01em;color:var(--ink)}
+.seg{grid-column:1/-1;display:flex;gap:2px;height:8px;margin-top:6px}
+.seg i{display:block;min-width:3px;height:8px;border-radius:999px;background:var(--c)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink-2)}
+.legend li{display:flex;align-items:center;gap:6px}
+.sw{flex:none;width:10px;height:10px;border-radius:3px;background:var(--c)}
+.filters{display:grid;grid-template-columns:minmax(220px,1.6fr) repeat(7,minmax(118px,1fr));gap:10px;margin-top:26px}
+.f{display:grid;gap:4px;min-width:0;align-content:end}
+.f span{font:700 11px/1.2 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.f input,.f select{width:100%;min-width:0;height:38px;padding:0 10px;background:var(--surface);border:1px solid var(--line-2);border-radius:8px}
+.f select.on,.f input.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+@media (max-width:1280px){.filters{grid-template-columns:repeat(4,minmax(0,1fr))}.f-q{grid-column:1/-1}}
+@media (max-width:640px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mix{margin-top:24px}
+.panels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 12px 10px}
+.panel h3{margin:0 4px 8px;font:600 15.5px/1.2 var(--body)}
+.brow{display:grid;grid-template-columns:minmax(0,44%) 1fr 2.2em;align-items:center;gap:8px;width:100%;padding:4px;background:none;border:0;border-radius:6px;text-align:left;cursor:pointer;font-size:14.5px}
+.brow:hover{background:var(--surface-2)}
+.brow[aria-pressed="true"]{background:var(--accent-wash);font-weight:600}
+.brow .lab{display:flex;align-items:center;gap:6px;min-width:0}
+.brow .lab b{font-weight:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .track{display:block;height:10px}
+.brow .track i{display:block;height:10px;min-width:2px;border-radius:0 4px 4px 0;background:var(--c,var(--bar))}
+.brow .val{text-align:right;font-variant-numeric:tabular-nums}
+.panel .none{margin:4px;color:var(--ink-2);font-size:13.5px}
+@media (max-width:1100px){.panels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.panels{grid-template-columns:minmax(0,1fr)}}
+.players{margin-top:26px;padding-bottom:40px}
+.players-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+#count{margin:0;color:var(--ink-2)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.pill{display:inline-block;padding:5px 12px;background:var(--surface);border:1px solid var(--line-2);border-radius:999px;cursor:pointer;font:inherit;font-size:15px;line-height:1.3;color:var(--ink);text-decoration:none}
+.pill:hover{border-color:var(--accent);color:var(--accent)}
+.pill:disabled{opacity:.55;cursor:default}
+.state{margin-top:12px;padding:14px 16px;background:var(--surface);border:1px dashed var(--line-2);border-radius:10px;color:var(--ink-2)}
+.state.note{border-style:solid;padding:8px 14px;font-size:13.5px}
+.table-wrap{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow-x:auto}
+.roster{width:100%;border-collapse:collapse}
+.roster th{padding:0;text-align:left;border-bottom:1px solid var(--line-2);white-space:nowrap}
+.roster th button{display:flex;align-items:center;gap:5px;width:100%;padding:11px 10px 9px;background:none;border:0;cursor:pointer;font:700 11.5px/1.2 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.roster th button:hover{color:var(--ink)}
+.roster th button::after{content:"";font-size:9px}
+.roster th[aria-sort="ascending"] button,.roster th[aria-sort="descending"] button{color:var(--ink)}
+.roster th[aria-sort="ascending"] button::after{content:"▲"}
+.roster th[aria-sort="descending"] button::after{content:"▼"}
+.roster td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.roster tbody tr:last-child td{border-bottom:0}
+.roster tr.row:hover{background:var(--surface-2)}
+.name{display:inline-flex;align-items:baseline;gap:6px;padding:0;background:none;border:0;cursor:pointer;text-align:left}
+.name::before{content:"▸";flex:none;width:10px;font-size:11px;color:var(--ink-2)}
+.name[aria-expanded="true"]::before{content:"▾"}
+.name .ln{font-weight:600}
+.name:hover .ln{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.flags{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 0 16px}
+.c-born{white-space:nowrap;font-variant-numeric:tabular-nums}
+.c-num{width:1%;white-space:nowrap;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.c-num .dup{display:inline-block;padding:0 6px;border:1px solid var(--crit);border-radius:4px}
+.c-num .dup::after{content:" ▲";color:var(--warn);font-size:9px}
+.roster th.h-num button{justify-content:flex-end}
+.c-pos small,.muted{color:var(--ink-2)}
+.c-pos{min-width:132px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.pos{display:inline-flex;align-items:center;gap:5px;padding:0 7px 0 6px;border:1px solid var(--line-2);border-radius:999px;font:600 12px/1.7 var(--body);letter-spacing:.03em;white-space:nowrap}
+.pos i{width:8px;height:8px;border-radius:2px;background:var(--c)}
+.c-pos small{display:block;margin-top:2px;font-size:13.5px}
+.c-club{min-width:170px;max-width:300px;overflow-wrap:anywhere}
+.c-session,.c-reg{white-space:nowrap}
+.c-league{min-width:96px}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:0 6px;border:1px solid var(--line);border-radius:4px;background:var(--surface-2);color:var(--ink-2);font-size:12px;line-height:1.6;white-space:nowrap}
+.tag.new{border-color:transparent;background:var(--hot-wash);color:var(--hot-ink);font-weight:600}
+.tag.alert{color:var(--ink)}
+.tag.alert::before{content:"▲";color:var(--warn);font-size:9px}
+.roster tr.detail td{padding:4px 12px 16px 28px;background:var(--surface-2)}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 28px;margin:10px 0 0}
+.dl div{min-width:0}
+.dl dt{font:700 11px/1.3 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.dl dd{margin:2px 0 0;overflow-wrap:anywhere}
+.dl a{color:var(--accent)}
+.foot{margin:16px 2px 0;font-size:14px;color:var(--ink-2);max-width:70ch}
+.tip{position:fixed;z-index:10;max-width:260px;padding:6px 9px;border-radius:6px;background:var(--ink);color:var(--surface);font-size:12.5px;line-height:1.35;pointer-events:none}
+@media (max-width:860px){
+  .table-wrap{background:none;border:0;overflow:visible}
+  .roster,.roster tbody{display:block}.roster thead{display:none}
+  .roster tr.row{display:grid;grid-template-columns:auto 1fr auto;gap:5px 12px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+  .roster tr.row.open{border-radius:10px 10px 0 0;margin-bottom:0;border-bottom-color:transparent}
+  .roster td{display:block;padding:0;border:0;min-width:0;max-width:none}
+  .c-num{grid-column:1;width:auto;min-width:1.6em;text-align:left}.c-player{grid-column:2}.c-born{grid-column:3;text-align:right}
+  .c-pos,.c-club,.c-league,.c-session,.c-area,.c-reg{grid-column:1/-1;white-space:normal}
+  .c-club::before,.c-league::before,.c-session::before,.c-area::before,.c-reg::before{content:attr(data-label) " ";color:var(--ink-2);font-size:12.5px}
+  .roster tr.detail{display:block;margin-bottom:8px;border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;overflow:hidden}
+  .roster tr.detail td{padding:2px 14px 14px}
+}
+/* what this page adds: sign-in, the band's buttons and the Admin panel (as on calendar/staff.html) */
+:root{--accent-ink:#fff;--bad:#b4312b;--ok:#177245}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent-ink:#070c1b;--bad:#ff8f9a;--ok:#6fd39c}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.gate{min-height:100vh;display:grid;place-items:center;padding:16px}
+.gate-card{width:min(100%,27rem);background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.gate-band{background:var(--pitch);color:var(--pitch-ink);padding:20px 22px;display:flex;gap:14px;align-items:center;border-bottom:4px solid var(--hot)}
+.gate-band img{width:56px;height:56px;border-radius:50%;background:#fff;padding:1px;flex:none}
+.gate-band p{margin:0 0 3px;font:700 11px/1.3 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--sky)}
+.gate-band h1{font:800 22px/1.14 var(--display);letter-spacing:-.01em}
+.gate-body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:14px}
+.gate-body p,.admin p{margin:0;color:var(--ink-2)}
+label.l{display:block;font-size:14.5px;font-weight:600;margin-bottom:6px;color:var(--ink)}
+div.row{display:flex;gap:8px;flex-wrap:wrap} /* the sign-in and Admin rows only: the table's rows are tr.row */
+.gate input[type=password],.admin input[type=password],.admin input[type=text]{flex:1;min-width:12rem;min-height:44px;font-size:16px;padding:0 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--page);color:var(--ink)}
+.go{min-height:44px;font-weight:600;padding:0 18px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.go:disabled,.quiet:disabled{opacity:.55;cursor:default}
+.quiet{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line-2);background:var(--page);cursor:pointer}
+.tog{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;color:var(--ink-2);min-height:36px;cursor:pointer}
+.tog input{width:18px;height:18px;accent-color:var(--accent)}
+.fine{font-size:13.5px}
+.bad{color:var(--bad)!important}.good{color:var(--ok)!important}
+.acts{display:flex;gap:8px;margin:12px 0 0}
+.mbtn{padding:3px 13px;border:1px solid var(--pitch-line);border-radius:999px;background:rgba(0,0,0,.2);color:var(--pitch-ink);font-size:14px;cursor:pointer}
+.mbtn:hover{border-color:var(--sky)}
+/* the switch between the lists this board holds (boys, girls): the one on screen is the white one */
+.lists{display:inline-flex;gap:3px;margin:0 0 14px;padding:3px;border:1px solid var(--pitch-line);border-radius:999px;background:rgba(0,0,0,.22)}
+.lists button{display:inline-flex;align-items:baseline;gap:8px;padding:0 18px;border:0;border-radius:999px;background:none;color:var(--pitch-ink);font:700 14.5px/36px var(--display);letter-spacing:.02em;cursor:pointer}
+.lists button small{font:600 13px/1 var(--body);letter-spacing:0;color:var(--pitch-dim);font-variant-numeric:tabular-nums}
+.lists button:hover{background:rgba(255,255,255,.12)}
+.lists button[aria-pressed="true"]{background:#fff;color:#023471}
+.lists button[aria-pressed="true"] small{color:#525c75}
+.lists button:focus-visible{outline-color:var(--sky)}
+.admin{border-top:1px solid var(--line);background:var(--surface);padding:28px 0 44px}
+.admin section{max-width:44rem;margin-top:22px;display:flex;flex-direction:column;gap:10px}
+.admin h3{margin:0;font:600 17px/1.2 var(--body)}
+/* the printed check-in sheets: one session to a page, built from the players shown when Print is pressed */
+#print{display:none}
+@page{margin:12mm}
+@media print{
+  html.has-print,html.has-print body{background:#fff!important;color:#000!important}
+  html.has-print body>*:not(#print){display:none!important}
+  html.has-print #print{display:block;font:10.5pt/1.3 var(--body);color:#000}
+  .psheet{break-after:page;page-break-after:always}
+  .psheet:last-child{break-after:auto;page-break-after:auto}
+  .phead{display:flex;align-items:center;gap:10pt;border-bottom:2pt solid #023471;padding-bottom:6pt;margin-bottom:6pt}
+  .phead img{width:38pt;height:38pt;flex:none}
+  .phead h1{margin:0;font:800 14pt/1.15 var(--display);color:#023471}
+  .phead p{margin:2pt 0 0;font-size:9.5pt;color:#333}
+  .ptable{width:100%;border-collapse:collapse}
+  .ptable thead{display:table-header-group}
+  .ptable th{font:700 7.5pt/1.2 var(--display);letter-spacing:.06em;text-transform:uppercase;text-align:left;padding:4pt 5pt;border-bottom:1pt solid #000}
+  .ptable td{padding:4.5pt 5pt;border-bottom:.5pt solid #999;vertical-align:top;overflow-wrap:anywhere}
+  .ptable tr{break-inside:avoid;page-break-inside:avoid}
+  .ptable .n{width:8%;font-weight:700;font-size:12pt;line-height:1.1;text-align:right;white-space:nowrap}
+  .ptable .pl{width:27%;font-weight:600}.ptable .by{width:7%}.ptable .po{width:13%}.ptable .in{width:5%;text-align:center}.ptable .nt{width:16%}
+  .ptable .box{display:inline-block;width:10pt;height:10pt;border:1pt solid #000}
+}
+</style>
+</head>
+<body>
+<main class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-band"><img src="dusc-logo.svg" alt="" width="56" height="56"><div><p>Downtown United Soccer Club</p><h1>Talent ID players</h1></div></div>
+    <div class="gate-body">
+      <p>The players registered for the boys' MLS NEXT Talent ID and for the Girls ID Event. This page is for DUSC directors. Enter the password to open it.</p>
+      <form id="gateForm">
+        <input class="vh" type="text" name="username" autocomplete="username" value="DUSC Talent ID players" tabindex="-1" aria-hidden="true" readonly>
+        <label class="l" for="pw">Password</label>
+        <div class="row"><input id="pw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required><button type="submit" class="go" id="go" disabled>Open</button></div>
+        <label class="tog"><input type="checkbox" id="remember"> Keep this device signed in</label>
+      </form>
+      <p id="gateMsg" class="bad" role="alert" hidden></p>
+      <p class="fine" id="gateDate" hidden></p>
+    </div>
+  </div>
+</main>
+
+<div id="app" hidden>
+<header class="pitch">
+  <div class="wrap pitch-in">
+    <div class="brand">
+      <img class="crest" src="dusc-logo.svg" width="112" height="112" alt="Downtown United Soccer Club crest">
+      <div class="ident">
+        <div class="lists" id="lists" role="group" aria-label="Which list to show" hidden></div>
+        <p class="eyebrow" id="eyebrow">Downtown United Soccer Club</p>
+        <h1 id="title">MLS NEXT Talent ID</h1>
+        <p class="sub" id="sub">Registered players</p>
+        <p class="fresh" id="fresh"></p>
+        <p class="acts"><button class="mbtn" id="adminOpen" type="button" hidden>Admin</button><button class="mbtn" id="lock" type="button">Lock</button></p>
+      </div>
+    </div>
+    <div class="centre"><div class="circle"><strong id="total">–</strong><span>players</span></div></div>
+  </div>
+</header>
+
+<section class="wrap sessions" aria-labelledby="h-sessions">
+  <h2 id="h-sessions">Sessions</h2>
+  <div class="tiles" id="tiles"></div>
+  <ul class="legend" aria-label="What the bar colours mean: primary position">
+    <li><i class="sw" style="--c:var(--gk)"></i>Goalkeepers</li>
+    <li><i class="sw" style="--c:var(--def)"></i>Defenders</li>
+    <li><i class="sw" style="--c:var(--mid)"></i>Midfielders</li>
+    <li><i class="sw" style="--c:var(--wide)"></i>Wingers and wide mids</li>
+    <li><i class="sw" style="--c:var(--fwd)"></i>Forwards</li>
+    <li><i class="sw" style="--c:var(--unk)"></i>Not clear from answer</li>
+  </ul>
+</section>
+
+<section class="wrap filters" aria-label="Filter the players">
+  <label class="f f-q"><span>Search</span><input id="q" type="search" placeholder="Name, club, city or #number" autocomplete="off"></label>
+  <label class="f"><span>Session</span><select id="f-session"><option value="">All sessions</option></select></label>
+  <label class="f"><span>Birth year</span><select id="f-year"><option value="">All years</option></select></label>
+  <label class="f"><span>Position</span><select id="f-pos"><option value="">Any position</option></select></label>
+  <label class="f"><span>League</span><select id="f-league"><option value="">Any league</option></select></label>
+  <label class="f"><span>Home area</span><select id="f-area"><option value="">Anywhere</option></select></label>
+  <label class="f"><span>Current club</span><select id="f-club"><option value="">Any</option><option value="club">On a club team</option><option value="none">Not on a club team</option></select></label>
+  <label class="f"><span>Signed up</span><select id="f-recent"><option value="">Any time</option><option value="2">Today or yesterday</option><option value="7">Last 7 days</option></select></label>
+</section>
+
+<section class="wrap mix" aria-labelledby="h-mix">
+  <h2 id="h-mix">Mix of the players shown</h2>
+  <div class="panels">
+    <div class="panel"><h3>Primary position</h3><div id="p-pos"></div></div>
+    <div class="panel"><h3>Birth year</h3><div id="p-year"></div></div>
+    <div class="panel"><h3>League they play in now</h3><div id="p-league"></div></div>
+    <div class="panel"><h3>Home area</h3><div id="p-area"></div></div>
+  </div>
+</section>
+
+<section class="wrap players" aria-labelledby="h-players">
+  <div class="players-head">
+    <h2 id="h-players">Players</h2>
+    <p id="count" role="status"></p>
+    <div class="tools">
+      <button type="button" class="pill" id="clear" hidden>Clear filters</button>
+      <a class="pill" id="numLink" target="_blank" rel="noopener" hidden>Edit tryout numbers</a>
+      <button type="button" class="pill" id="xlsx">Download Excel</button>
+      <button type="button" class="pill" id="printBtn">Print</button>
+    </div>
+  </div>
+  <p class="state note" id="numNote" role="status" hidden></p>
+  <div class="state" id="state" role="status">Loading the roster…</div>
+  <div class="table-wrap" id="table-wrap" hidden>
+    <table class="roster" id="roster">
+      <thead><tr>
+        <th scope="col" class="h-num" aria-sort="none"><button type="button" data-sort="num" title="Tryout number, within the player's session">No.</button></th>
+        <th scope="col" aria-sort="none"><button type="button" data-sort="player">Player</button></th>
+        <th scope="col" aria-sort="none"><button type="button" data-sort="born">Born</button></th>
+        <th scope="col" aria-sort="none"><button type="button" data-sort="pos">Position</button></th>
+        <th scope="col" aria-sort="none"><button type="button" data-sort="club">Club and team now</button></th>
+        <th scope="col" aria-sort="none"><button type="button" data-sort="league">League</button></th>
+        <th scope="col" aria-sort="none"><button type="button" data-sort="session">Session</button></th>
+        <th scope="col" aria-sort="none"><button type="button" data-sort="area">Home area</button></th>
+        <th scope="col" aria-sort="none"><button type="button" data-sort="reg">Signed up</button></th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p class="foot">Boys and Girls, at the top of the page, switch between the two lists. Select a player's name to see their full answers. Download Excel and Print use the players shown, in the order shown; Print makes one check-in sheet per session. The lists update every four hours from the registration sheets. Tryout numbers are kept in the numbers sheet: a change there shows here at the next update. For DUSC directors only: please do not forward this page's password. Parents' contact details and home addresses are not on this page. <span id="role"></span></p>
+</section>
+
+<div class="admin" id="admin" hidden><div class="wrap">
+  <h2>Admin</h2>
+  <section>
+    <h3>Password for directors</h3>
+    <p id="dirStatus"></p>
+    <p>Directors open this page with this password. They see both lists of players, boys and girls, and nothing on this panel. Saving a new one stops the old one working, and devices that were kept signed in are asked for the new one.</p>
+    <div><label class="l" for="dirPw">New password for directors</label>
+      <div class="row"><input id="dirPw" type="text" name="directors-code" autocomplete="off" data-1p-ignore data-lpignore="true" data-form-type="other" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="button" class="quiet" id="dirSuggest">Suggest one</button></div></div>
+    <p class="fine">At least 12 characters. A short sentence or a few unrelated words works well. It shows as you type so you can copy it for the directors. The locked file can be downloaded by anyone and lists children by name, so a short password could be guessed by a computer.</p>
+    <div class="row"><button type="button" class="go" id="dirSave">Save directors' password</button><button type="button" class="quiet" id="dirOff" hidden>Turn off directors' access</button></div>
+    <p id="dirMsg" role="status" hidden></p>
+    <p id="liveMsg" role="status" hidden></p>
+  </section>
+  <section>
+    <h3>Saving to GitHub</h3>
+    <p>This page is a set of files that GitHub hands out. It has no server of its own, so the only way it can save is to write the new locked file into the dusc-board repository, and GitHub allows that only with a token of yours. The token is used for this visit and this page does not keep it.</p>
+    <p id="tokenStatus"></p>
+    <div id="passBox" hidden><label class="l" for="pass">Action Board passcode</label>
+      <div class="row"><input id="pass" type="password" autocomplete="off" data-1p-ignore data-lpignore="true" data-form-type="other" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="button" class="quiet" id="passGo">Unlock the token</button></div>
+      <p class="fine">This device holds your GitHub token, locked by the passcode you type on the Action Board. The passcode is checked on this device and sent nowhere.</p></div>
+    <div id="tokenBox" hidden><label class="l" for="token">GitHub token</label>
+      <div class="row"><input id="token" type="password" autocomplete="off" data-1p-ignore data-lpignore="true" data-form-type="other" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="button" class="quiet" id="tokenSave">Use this token</button></div>
+      <p class="fine">The same kind of token the Action Board uses: fine-grained, the dusc-board repository only, Contents read and write.</p></div>
+    <p id="tokenMsg" role="status" hidden></p>
+  </section>
+  <section>
+    <h3>Tryout numbers</h3>
+    <p>Numbers are kept in the Google Sheet “MLS NEXT Talent ID Tryout Numbers”, one row for each player in each session: the boys on its Numbers tab, the girls on its Girls tab. Change a number there and it shows here at the next update. New sign-ups get the next free number in their session. Share the sheet in Google Drive with the staff who should change numbers; this page only reads it.</p>
+  </section>
+  <section>
+    <h3>Your admin password</h3>
+    <p>This page opens with the same admin password as the Finance Dashboard. To change it, change it on the Finance Dashboard's Admin panel. This page follows at its next update, within four hours; until then the old one still opens it.</p>
+  </section>
+</div></div>
+</div>
+<div id="print" aria-hidden="true"></div>
+<script>
+(() => {
+  'use strict';
+  // ---- reading the answers families typed: positions, club, session (the same code as the board on claude.ai)
+  const TalentLogic = (() => {
+    const POSITION_GROUPS = [
+      { key: "GK",   label: "Goalkeepers",           color: "var(--gk)" },
+      { key: "DEF",  label: "Defenders",             color: "var(--def)" },
+      { key: "MID",  label: "Midfielders",           color: "var(--mid)" },
+      { key: "WIDE", label: "Wingers and wide mids", color: "var(--wide)" },
+      { key: "FWD",  label: "Forwards",              color: "var(--fwd)" },
+      { key: "UNK",  label: "Not clear from answer", color: "var(--unk)" },
+    ];
+
+    const CODE_GROUP = {
+      GK: "GK",
+      CB: "DEF", RB: "DEF", LB: "DEF", FB: "DEF", DEF: "DEF",
+      CDM: "MID", CM: "MID", CAM: "MID",
+      RM: "WIDE", LM: "WIDE", LW: "WIDE", RW: "WIDE", W: "WIDE",
+      ST: "FWD",
+    };
+
+    // Order matters: the specific roles are matched (and blanked out) before the general ones,
+    // so "center defensive midfielder" becomes CDM and never CB + CM.
+    const POSITION_RULES = [
+      ["GK",  /\b(gk|goal ?keepers?|goalies?|keepers?)\b/],
+      ["CDM", /\b(cdm|dmf|dm|(?:cent(?:er|re|ral) )?defen[sc](?:ive|e) mid\w*|holding mid\w*)\b/],
+      ["CAM", /\b(cam|(?:cent(?:er|re|ral) )?attack(?:ing)? mid\w*)\b/],
+      ["CB",  /\b([rl]?cb|(?:right |left )?cent(?:er|re) ?backs?)\b/],
+      ["RB",  /\b(rb|rwb|right ?backs?)\b/],
+      ["LB",  /\b(lb|lwb|left ?backs?)\b/],
+      ["FB",  /\b(full ?backs?|wing ?backs?)\b/],
+      ["W",   /\b((?:left (?:and |or )?right|right (?:and |or )?left|both) wing(?:er)?s?)\b/],
+      ["RM",  /\b(rm|right mid\w*)\b/],
+      ["LM",  /\b(lm|left mid\w*)\b/],
+      ["LW",  /\b(lw|left wing(?:er)?s?)\b/],
+      ["RW",  /\b(rw|right wing(?:er)?s?)\b/],
+      ["W",   /\b(wing(?:er)?s?)\b/],
+      ["CM",  /\b(cm|cent(?:er|re|ral) ?mid\w*|box to box(?: mid\w*)?|mid ?field\w*|midfilder|mid|middle)\b/],
+      ["ST",  /\b(st|cf|strikers?|strickers?|forwards?|fwd)\b/],
+      ["DEF", /\b(defen[cs]e|defenders?|def)\b/],
+    ];
+
+    const clean = (v) => (v == null ? "" : String(v)).trim();
+
+    /** "Striker/lw/rw" -> ["ST", "LW", "RW"], in the order the family wrote them. */
+    function parsePositions(raw) {
+      const text = clean(raw).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      if (!text) return [];
+      if (text === "can") return ["CAM"]; // a phone autocorrects "cam" to "Can"
+      let rest = " " + text + " ";
+      const hits = [];
+      for (const [code, rule] of POSITION_RULES) {
+        const re = new RegExp(rule.source, "g");
+        let m;
+        while ((m = re.exec(rest))) {
+          hits.push([m.index, code]);
+          rest = rest.slice(0, m.index) + " ".repeat(m[0].length) + rest.slice(m.index + m[0].length);
+        }
+      }
+      hits.sort((a, b) => a[0] - b[0]);
+      return [...new Set(hits.map((h) => h[1]))];
+    }
+
+    const groupOf = (codes) => (codes.length ? CODE_GROUP[codes[0]] : "UNK");
+
+    /** "none": a bare no. "between": says they are not on a team now, with more detail. "club": names a team. */
+    function clubStatus(raw) {
+      const c = clean(raw).toLowerCase().replace(/[’`]/g, "'");
+      if (!c) return "blank";
+      if (/^(no|none|n\/a|n-a|na|n\.a\.?|nil|not applicable|not currently|no club|no team|none currently|none at the moment)[.!]?$/.test(c)) return "none";
+      if (/^(no|none|not|n\/a)\b/.test(c)) return "between";
+      if (/^(former|formerly|past club|use to|used to|i don't currently)\b/.test(c)) return "between"; // only as the opening words
+      return "club";
+    }
+
+    const titleCase = (s) => clean(s).toLowerCase().replace(/(^|[\s-])([a-z])/g, (_, a, b) => a + b.toUpperCase());
+
+    const padZip = (zip) => {
+      const digits = clean(zip).replace(/\D/g, "");
+      return digits ? digits.padStart(5, "0").slice(0, 5) : ""; // the export drops a leading zero (CT, NJ)
+    };
+
+    /** A New York City ZIP gives the borough; anything else gives "City, ST" as typed. */
+    function areaOf(city, state, zip) {
+      const z = padZip(zip);
+      const z3 = z.slice(0, 3);
+      let borough = "";
+      if (["100", "101", "102"].includes(z3)) borough = "Manhattan";
+      else if (z3 === "103") borough = "Staten Island";
+      else if (z3 === "104") borough = "Bronx";
+      else if (z3 === "112") borough = "Brooklyn";
+      else if (["111", "113", "114", "116"].includes(z3) || z === "11004" || z === "11005") borough = "Queens";
+      if (borough) return { area: borough, nyc: true };
+      const c = titleCase(city);
+      const st = clean(state).toUpperCase();
+      return { area: c && st ? `${c}, ${st}` : c || st || "", nyc: false };
+    }
+
+    const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+
+    const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+    function startMinutes(time) {
+      const first = /(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i.exec(time);
+      if (!first) return 0;
+      const half = (first[3] || (/(am|pm)\s*$/i.exec(time) || [])[1] || "").toLowerCase();
+      let h = Number(first[1]) % 12;
+      if (half === "pm") h += 12;
+      return h * 60 + Number(first[2] || 0);
+    }
+
+    /**
+     * "Boys U12-U14: Sunday, January 17th from 12pm-2pm at Pier 40" -> its parts.
+     * The name carries no year, so the date is the first one on or after the earliest sign-up.
+     * A name in another shape comes back whole, in `title`.
+     */
+    function parseSession(name, earliestSignup) {
+      const full = clean(name);
+      const base = { name: full, title: full || "No session named", parsed: false, order: Number.MAX_SAFE_INTEGER };
+      const m = /^(.*?):\s*(?:([A-Za-z]+),?\s+)?([A-Za-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?\s+from\s+(.+?)\s+at\s+(.+)$/i.exec(full);
+      if (!m) return base;
+      const month = MONTHS.indexOf(m[3].toLowerCase());
+      if (month < 0) return base;
+      const day = Number(m[4]);
+      const from = /^\d{4}-\d{2}-\d{2}$/.test(earliestSignup || "") ? earliestSignup : isoDay(new Date());
+      let year = Number(from.slice(0, 4));
+      if (isoDay(new Date(year, month, day)) < from) year += 1;
+      const date = new Date(year, month, day);
+      const time = m[5].replace(/\s*-\s*/g, "–");
+      const mon = MONTHS[month].slice(0, 3);
+      return {
+        ...base,
+        parsed: true,
+        group: m[1].trim().replace(/(\w)-(\w)/g, "$1–$2"),
+        weekday: (m[2] || "").slice(0, 3),
+        monthShort: mon[0].toUpperCase() + mon.slice(1),
+        day,
+        time,
+        venue: m[6].trim(),
+        order: date.getTime() + startMinutes(m[5]) * 60000,
+        title: `${mon[0].toUpperCase() + mon.slice(1)} ${day} · ${time}`,
+      };
+    }
+
+    function formatPhone(raw) {
+      const digits = clean(raw).replace(/\D/g, "");
+      const ten = digits.length === 11 && digits[0] === "1" ? digits.slice(1) : digits;
+      return ten.length === 10 ? `(${ten.slice(0, 3)}) ${ten.slice(3, 6)}-${ten.slice(6)}` : clean(raw);
+    }
+
+    /** One sheet row, as the daily sync stores it, with everything the board sorts and filters on. */
+    function derivePlayer(row, earliestSignup) {
+      const p = {};
+      for (const [k, v] of Object.entries(row)) p[k] = clean(v);
+      for (const k of ["id", "first", "last", "birthYear", "ageGroup", "session", "program", "club", "league", "hsSoccer", "pos1", "pos2",
+        "city", "state", "zip", "regDate", "regTime", "status", "waiver", "parentFirst", "parentLast", "parentEmail", "parentPhone", "num"]) {
+        if (p[k] == null) p[k] = "";
+      }
+      p.key = `${p.id}|${p.session}`;
+      p.num = p.num.replace(/^#\s*/, "");                      // the tryout number within the session, from the numbers sheet
+      p.numRank = !p.num ? 2 : /^\d+$/.test(p.num) ? 0 : 1;     // plain numbers first, then other labels, then none
+      p.numVal = p.numRank === 0 ? Number(p.num) : 0;
+      p.codes1 = parsePositions(p.pos1);
+      p.codes2 = parsePositions(p.pos2).filter((c) => !p.codes1.includes(c));
+      p.group = groupOf(p.codes1);
+      p.clubStatus = clubStatus(p.club);
+      if (row.area !== undefined) { p.area = clean(row.area); p.nyc = row.nyc === true; } // the locked file carries the home area already worked out, and no ZIP code
+      else Object.assign(p, areaOf(p.city, p.state, p.zip));
+      p.zip5 = padZip(p.zip);
+      p.sess = parseSession(p.session, earliestSignup);
+      p.phone = formatPhone(p.parentPhone);
+      p.parent = [p.parentFirst, p.parentLast].filter(Boolean).join(" ");
+      p.sortName = `${p.last} ${p.first}`.toLowerCase();
+      p.regStamp = `${p.regDate} ${p.regTime}`;
+      p.completed = !p.status || p.status.toLowerCase() === "completed";
+      p.waiverSigned = p.waiver === "" || /^(true|yes|y|1|signed)$/i.test(p.waiver);
+      p.blob = [p.first, p.last, p.club, p.league, p.hsSoccer, p.pos1, p.pos2, p.city, p.area, p.parent, p.ageGroup, p.birthYear]
+        .join(" ").toLowerCase();
+      return p;
+    }
+    return { POSITION_GROUPS, CODE_GROUP, parsePositions, groupOf, clubStatus, parseSession, derivePlayer, isoDay };
+  })();
+
+  // ---- the lock: the same sign-in, device and Admin-panel code as calendar/staff.html, for talent-id/vault.json
+  const CFG = {owner: 'kushalpatel-DUSC', repo: 'dusc-board', branch: 'main', path: 'talent-id/vault.json', file: 'vault.json', tokenKey: 'dusc-board-gh-token', repoKey: 'dusc-board-gh-repo', lockKey: 'dusc-board-lock', openKey: 'dusc-board-unlocked'};
+  const KIND = 'dusc-talent-id', KEPT = 'dusc-talent-session', RSA = {name: 'RSA-OAEP', hash: 'SHA-256'}, ROLES = ['admin', 'directors'];
+  const el = (id) => document.getElementById(id);
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const b64 = (buf) => { const u8 = new Uint8Array(buf); let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+  const rand = (n) => crypto.getRandomValues(new Uint8Array(n));
+  const say = (id, words, cls) => { const p = el(id); p.textContent = words; p.className = cls || ''; p.hidden = !words; };
+  let VAULT = null, SESSION = null;      // SESSION: {role, key, plain, priv?, pk?} once the page is open
+
+  const repo = () => { let r = {owner: CFG.owner, repo: CFG.repo, branch: CFG.branch}; try { const s = JSON.parse(localStorage.getItem(CFG.repoKey) || 'null'); if (s && s.owner && s.repo) r = {...r, ...s}; } catch (e) { /* defaults */ } return r; };
+  // The GitHub token is held for this visit only: this page never stores it. Three places it can come from, in order: typed or unlocked
+  // on the Admin panel; the Action Board open in this tab (it keeps the token for the tab); a token another DUSC page left in this browser.
+  // The Action Board also keeps the token on a device locked by a passcode; the Admin panel can unlock that copy.
+  let TOKEN = null, REFUSED = null;
+  const stored = (box, key) => { try { const t = box.getItem(key) || ''; return /^(github_pat_|gh[a-z]_)[A-Za-z0-9_]{20,}$/.test(t) ? t : null; } catch (e) { return null; } };
+  const token = () => { for (const t of [TOKEN, stored(sessionStorage, CFG.openKey), stored(localStorage, CFG.tokenKey)]) if (t && t !== REFUSED) return t; return null; };
+  const boardLock = () => { try { const l = JSON.parse(localStorage.getItem(CFG.lockKey) || 'null'); return l && l.salt && l.iv && l.ct ? l : null; } catch (e) { return null; } };
+  const openBoardLock = async (pass) => {
+    const l = boardLock(), base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt: bytes(l.salt), iterations: 600000}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+    return dec.decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: bytes(l.iv)}, key, bytes(l.ct))).trim();
+  };
+
+  // ---- reading: the locked file is published beside this page and is unreadable without a password.
+  // The repository itself is private. The published copy follows a save or an update by a few minutes, so an admin
+  // whose token is at hand also asks GitHub for the repository's copy, and the newest of the two is used.
+  const stamp = (v) => Date.parse((v && v.updated) || '') || 0;
+  const usable = (v) => (v && v.kind === KIND && v.content && v.slots && v.slots.admin ? v : null);
+  const ask = async (url, init, read) => {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15000);
+    try { const res = await fetch(url, {cache: 'no-store', signal: stop.signal, ...init}); return res.ok ? usable(await read(res)) : null; } catch (e) { return null; } finally { clearTimeout(timer); }
+  };
+  const copies = (asAdmin) => {
+    const r = repo(), t = Date.now(), list = [ask(CFG.file + '?t=' + t, {}, (res) => res.json())];
+    if (asAdmin && token()) list.push(ask('https://api.github.com/repos/' + encodeURIComponent(r.owner) + '/' + encodeURIComponent(r.repo) + '/contents/' + CFG.path + '?ref=' + encodeURIComponent(r.branch) + '&t=' + t,
+      {headers: {'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Authorization': 'Bearer ' + token()}},
+      async (res) => JSON.parse(dec.decode(bytes(String((await res.json()).content || '').replace(/\s/g, ''))))));
+    return list;
+  };
+  const loadVault = async () => {
+    let newest = null;
+    for (const v of await Promise.all(copies(true))) if (v && (!newest || stamp(v) > stamp(newest))) newest = v;
+    if (!newest) throw new Error('vault');
+    return newest;
+  };
+  // A password as plain keys would type it: phones and password managers swap in curly quotes, long dashes and odd spaces.
+  const plain = (s) => String(s).normalize('NFKC').replace(/[\u2018\u2019\u201A\u201B\u2032]/g, "'").replace(/[\u201C\u201D\u201E\u201F\u2033]/g, '"').replace(/[\u2010-\u2015\u2212]/g, '-').replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g, ' ').replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+  const aes = (raw, use) => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, use);
+  const fromPassword = async (password, salt, iter) => {
+    const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+    return new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256'}, base, 256));
+  };
+  const unwrap = async (priv, wk) => new Uint8Array(await crypto.subtle.decrypt({name: 'RSA-OAEP'}, priv, bytes(wk)));
+  const openSlot = async (password, slot, vault) => {
+    const pkcs8 = await crypto.subtle.decrypt({name: 'AES-GCM', iv: bytes(slot.iv)}, await aes(await fromPassword(password, bytes(slot.salt), vault.kdf.iter), ['decrypt']), bytes(slot.sk));   // fails on a wrong password
+    const priv = await crypto.subtle.importKey('pkcs8', pkcs8, RSA, false, ['decrypt']);      // not extractable: it can be kept on a device without the password
+    return {priv, key: await unwrap(priv, slot.wk)};
+  };
+  const openContent = async (vault, key) => new Uint8Array(await crypto.subtle.decrypt({name: 'AES-GCM', iv: bytes(vault.content.iv)}, await aes(key, ['decrypt']), bytes(vault.content.ct)));
+  const unlock = async (typed) => {
+    const tries = [String(typed).trim()]; if (plain(typed) !== tries[0]) tries.push(plain(typed));      // as typed first, then as plain keys
+    for (const password of tries) for (const role of ROLES) {
+      const slot = VAULT.slots[role]; if (!slot || !password) continue;
+      let got; try { got = await openSlot(password, slot, VAULT); } catch (e) { continue; }
+      return {role, key: got.key, priv: got.priv, pk: slot.pk, plain: await openContent(VAULT, got.key)};
+    }
+    throw new Error('password');
+  };
+
+  // ---- a device kept signed in holds the slot's private key, not extractable, in this browser's own storage.
+  // A new password makes a new key pair, so a kept device is asked for the new password.
+  const idb = (mode, fn) => new Promise((done, fail) => {
+    let open; try { open = indexedDB.open('dusc-talent-id', 1); } catch (e) { fail(e); return; }
+    open.onupgradeneeded = () => { open.result.createObjectStore('keys'); };
+    open.onerror = () => fail(open.error);
+    open.onsuccess = () => {
+      const db = open.result; let out;
+      try { const tx = db.transaction('keys', mode), rq = fn(tx.objectStore('keys')); rq.onsuccess = () => { out = rq.result; }; tx.oncomplete = () => { db.close(); done(out); }; tx.onerror = tx.onabort = () => { db.close(); fail(tx.error); }; }
+      catch (e) { db.close(); fail(e); }
+    };
+  });
+  const device = {
+    get: () => idb('readonly', (s) => s.get('device')).catch(() => null),
+    put: (rec) => idb('readwrite', (s) => s.put(rec, 'device')).then(() => true).catch(() => false),
+    drop: () => idb('readwrite', (s) => s.delete('device')).catch(() => null),
+  };
+
+  // ---- writing (admin only): a new content key every time, so a replaced password opens nothing that is saved from then on
+  const makeSlot = async (password, key) => {
+    const pair = await crypto.subtle.generateKey({name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256'}, true, ['encrypt', 'decrypt']);
+    const salt = rand(16), iv = rand(12);
+    const sk = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await aes(await fromPassword(password, salt, VAULT.kdf.iter), ['encrypt']), await crypto.subtle.exportKey('pkcs8', pair.privateKey));
+    return {salt: b64(salt), iv: b64(iv), sk: b64(sk), pk: b64(await crypto.subtle.exportKey('spki', pair.publicKey)), wk: b64(await crypto.subtle.encrypt({name: 'RSA-OAEP'}, pair.publicKey, key)), set: new Date().toISOString()};
+  };
+  const rewrap = async (slot, key) => ({...slot, wk: b64(await crypto.subtle.encrypt({name: 'RSA-OAEP'}, await crypto.subtle.importKey('spki', bytes(slot.pk), RSA, false, ['encrypt']), key))});
+  const rebuild = async (change) => {
+    const key = rand(32), iv = rand(12), slots = {};
+    const ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await aes(key, ['encrypt']), SESSION.plain);
+    for (const [role, slot] of Object.entries(VAULT.slots)) if (role !== 'directors') slots[role] = await rewrap(slot, key);
+    if (change.directors) slots.directors = await makeSlot(change.directors, key);
+    else if (change.directors === undefined && VAULT.slots.directors) slots.directors = await rewrap(VAULT.slots.directors, key);
+    return {key, vault: {...VAULT, content: {iv: b64(iv), ct: b64(ct)}, slots, updated: new Date().toISOString()}};
+  };
+  const github = async (method, body) => {
+    const r = repo();
+    const url = 'https://api.github.com/repos/' + encodeURIComponent(r.owner) + '/' + encodeURIComponent(r.repo) + '/contents/' + CFG.path + (method === 'GET' ? '?ref=' + encodeURIComponent(r.branch) : '');
+    let res;
+    try { res = await fetch(url, {method, cache: 'no-store', headers: {'Authorization': 'Bearer ' + token(), 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json'}, body: body ? JSON.stringify({...body, branch: r.branch}) : undefined}); }
+    catch (e) { const n = new Error('offline'); n.code = 'offline'; throw n; }
+    if (!res.ok) { const n = new Error('github ' + res.status); n.code = res.status; throw n; }
+    return res.json();
+  };
+  const save = async (change, message) => {
+    if (!token()) { const n = new Error('token'); n.code = 'token'; throw n; }
+    const live = await github('GET');
+    const current = usable(JSON.parse(dec.decode(bytes(String(live.content || '').replace(/\s/g, '')))));
+    // An update can land between opening this page and saving. Take the newer roster first, so the save does not put an older one back.
+    let inStep = !!current && current.content.iv === VAULT.content.iv;
+    if (current && !inStep) { try { inStep = await adopt(current); } catch (e) { inStep = false; } }
+    if (!inStep) { const n = new Error('stale'); n.code = 'stale'; throw n; }
+    const next = await rebuild(change);
+    await github('PUT', {message, sha: live.sha, content: b64(enc.encode(JSON.stringify(next.vault)))});
+    VAULT = next.vault; SESSION.key = next.key; keep();
+    if (change.directors) { try { await openSlot(change.directors, VAULT.slots.directors, VAULT); } catch (e) { const n = new Error('check'); n.code = 'check'; throw n; } }
+  };
+  let watching = 0;
+  const watch = async () => {
+    const mine = ++watching, iv = VAULT.content.iv, began = Date.now();
+    say('liveMsg', 'Saved on GitHub. Other browsers get it once GitHub publishes the new version, usually within a few minutes. This line will say when.');
+    while (mine === watching && Date.now() - began < 15 * 60 * 1000) {
+      const seen = await Promise.all(copies(false));
+      if (mine !== watching) return;
+      if (seen.some((v) => v && v.content.iv === iv)) { say('liveMsg', 'Live for other browsers since ' + new Date().toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'}) + '.', 'good'); return; }
+      await new Promise((done) => setTimeout(done, 20000));
+    }
+    if (mine === watching) say('liveMsg', 'It is saved, but GitHub has not published the new version after 15 minutes. Try the password again later.', 'bad');
+  };
+  const why = (e) => {
+    const c = e && e.code;
+    if (c === 'token') return 'Saving needs your GitHub token for this visit. Add it under Saving to GitHub, below, then save again.';
+    if (c === 'stale') return 'The roster was updated after you opened this page, and this visit cannot open the new one. Press Lock, sign in with your password, then save.';
+    if (c === 'offline') return 'Could not reach GitHub. Check the connection and try again.';
+    if (c === 401) return 'GitHub did not accept that token. Unlock or paste a working one under Saving to GitHub, below.';
+    if (c === 403 || c === 404) return 'GitHub refused the save. The token needs Contents read and write on the dusc-board repository.';
+    if (c === 409 || c === 422) return 'The page changed while you were saving. Reload and try again.';
+    if (c === 'check') return 'It was saved, but the new password did not pass the check that it opens the page. Save it again.';
+    return 'The save did not go through. Nothing was changed.';
+  };
+
+  // ---- the board: tiles, breakdowns and the table. Every word from the sheet is set as text, never as markup.
+  const Board = (() => {
+    const L = TalentLogic;
+    const GROUPS = L.POSITION_GROUPS;
+    const GROUP_INDEX = Object.fromEntries(GROUPS.map((g, i) => [g.key, i]));
+    const BOROUGHS = ["Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island"];
+    const BLANK = "__blank", OUTSIDE = "__out";
+    const FILTERS = { q: "q", session: "f-session", year: "f-year", pos: "f-pos", league: "f-league", area: "f-area", club: "f-club", recent: "f-recent" };
+
+    // What the viewer has chosen.
+    const S = { ev: "", q: "", session: "", year: "", pos: "", league: "", area: "", club: "", recent: "", sort: "player", dir: 1, open: [] };
+
+    // The board holds a list for each event (boys, girls), and one of them is on screen. The locked file names them;
+    // a file from before there were two holds the boys only.
+    const ONE_LIST = { key: "boys", label: "Boys", title: "MLS NEXT Talent ID" };
+    const LIST_KEY = "dusc-talent-list";   // the list this browser looked at last
+    const SHEET = /^https:\/\/docs\.google\.com\/spreadsheets\/d\/[A-Za-z0-9_-]+(\/[A-Za-z0-9_=#?&-]*)?$/;
+    const sheetUrl = (u) => (typeof u === "string" && SHEET.test(u) ? u : "");
+
+    let EVENTS = [];    // [{key, label, title, numbersUrl, sessions, people}]
+    let EVENT = null;   // the list on screen
+    let EVERY = [];     // every registration on every list, derived
+    let ALL = [];       // every registration on the list on screen
+    let VIEW = [];      // after filters and sort
+    let SESSIONS = [];  // the sessions of the list on screen, in date order
+    let META = null;
+
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, cls, text) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text != null) e.textContent = text;
+      return e;
+    };
+    const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+    function cutoff(days) { // the ISO day `days - 1` days ago, in the viewer's time zone
+      const d = new Date();
+      d.setDate(d.getDate() - (days - 1));
+      return L.isoDay(d);
+    }
+    function fmtDay(iso, withYear) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+      if (!m) return iso || "";
+      const opts = withYear ? { month: "short", day: "numeric", year: "numeric" } : { month: "short", day: "numeric" };
+      return new Intl.DateTimeFormat(undefined, opts).format(new Date(+m[1], +m[2] - 1, +m[3]));
+    }
+    const fmtDateTime = (d) => new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(d);
+
+    /** Rebuilding a list drops keyboard focus; put it back on the same control afterwards. */
+    function keepFocus(rebuild) {
+      const before = document.activeElement;
+      const fk = before && before.dataset ? before.dataset.fk : "";
+      rebuild();
+      if (fk && !before.isConnected) {
+        const again = [...document.querySelectorAll("[data-fk]")].find((e) => e.dataset.fk === fk);
+        if (again) again.focus({ preventScroll: true });
+      }
+    }
+
+    // ---------- data in ----------
+
+    function ingest(data, changedAt) {
+      META = { changedAt: changedAt || "" };
+      const rows = Array.isArray(data && data.players) ? data.players.filter((r) => r && typeof r === "object") : [];
+      const named = Array.isArray(data && data.events) ? data.events.filter((e) => e && typeof e.key === "string" && /^[a-z0-9-]{1,20}$/.test(e.key)) : [];
+      EVENTS = (named.length ? named : [ONE_LIST]).map((e) => ({
+        key: e.key, label: String(e.label || e.key), title: String(e.title || e.label || e.key),
+        numbersUrl: sheetUrl(e.numbersUrl) || sheetUrl(data && data.numbersUrl),   // the list's own tab of the numbers sheet
+      }));
+      const known = new Set(EVENTS.map((e) => e.key));
+      const listOf = (r) => (known.has(r.ev) ? r.ev : EVENTS[0].key);
+      EVERY = [];
+      for (const ev of EVENTS) {
+        const mine = rows.map((r, i) => [r, i]).filter(([r]) => listOf(r) === ev.key);
+        const earliest = mine.map(([r]) => String(r.regDate || "")).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort()[0] || "";
+        const byName = new Map(), people = new Set();
+        for (const [r, i] of mine) {
+          const p = L.derivePlayer({ ...r, ev: ev.key, id: String(r.n == null ? `row${i}` : r.n) }, earliest); // n: one number per child
+          if (!byName.has(p.session)) byName.set(p.session, p.sess);
+          p.sess = byName.get(p.session);
+          people.add(p.id || p.key);
+          EVERY.push(p);
+        }
+        ev.sessions = [...byName.values()].sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
+        ev.people = people.size;
+      }
+      const taken = new Map();   // a tryout number is one player's within a session
+      const slot = (p) => `${p.ev}|${p.session}|${p.num.toLowerCase()}`;
+      for (const p of EVERY) if (p.num) taken.set(slot(p), (taken.get(slot(p)) || 0) + 1);
+      for (const p of EVERY) p.numDup = !!p.num && taken.get(slot(p)) > 1;
+      choose(fromHash() || S.ev || remembered(), false);
+    }
+
+    // ---------- which list is on screen ----------
+
+    // The address can name the list (…/talent-id/#girls), so a link can open on it; otherwise the one this browser showed last.
+    const fromHash = () => {
+      let h = "";
+      try { h = decodeURIComponent(location.hash.slice(1)).toLowerCase(); } catch (e) { h = ""; }
+      return EVENTS.some((e) => e.key === h) ? h : "";
+    };
+    const remembered = () => { try { return localStorage.getItem(LIST_KEY) || ""; } catch (e) { return ""; } };
+
+    function choose(key, byHand) {
+      const ev = EVENTS.find((e) => e.key === key) || EVENTS[0];
+      if (byHand && ev.key !== S.ev) { // the other list has its own sessions, clubs and leagues: start it unfiltered
+        for (const k of Object.keys(FILTERS)) S[k] = "";
+        S.open = [];
+      }
+      S.ev = ev.key;
+      EVENT = ev;
+      ALL = EVERY.filter((p) => p.ev === ev.key);
+      SESSIONS = ev.sessions;
+      if (byHand) {
+        try { localStorage.setItem(LIST_KEY, ev.key); } catch (e) { /* private window: nothing kept */ }
+        try { history.replaceState(null, "", "#" + ev.key); } catch (e) { /* the address stays as it was */ }
+      }
+      const twice = ALL.filter((p) => p.numDup).length, none = ALL.filter((p) => !p.num).length, note = [];
+      if (twice) note.push(`${plural(twice, "player")} share a tryout number with someone in the same session`);
+      if (none && none < ALL.length) note.push(`${plural(none, "player")} ${none === 1 ? "has" : "have"} no tryout number`);
+      $("numNote").textContent = note.length ? `${note.join(" · ")}. Fix it in the numbers sheet; it shows here at the next update.` : "";
+      $("numNote").hidden = !note.length;
+      const link = $("numLink");   // shown only to someone signed in: the link is inside the locked file
+      link.hidden = !ev.numbersUrl;
+      if (ev.numbersUrl) link.href = ev.numbersUrl; else link.removeAttribute("href");
+      const keys = new Set(ALL.map((p) => p.key));
+      S.open = S.open.filter((k) => keys.has(k));
+      drawSwitch();
+      fillOptions();
+      drawHeader();
+      drawTiles();
+      render();
+    }
+
+    function drawSwitch() {
+      keepFocus(() => {
+        const box = $("lists");
+        box.textContent = "";
+        box.hidden = EVENTS.length < 2;
+        for (const e of EVENTS) {
+          const b = el("button");
+          b.type = "button";
+          b.dataset.fk = `list:${e.key}`;
+          b.setAttribute("aria-pressed", String(e.key === S.ev));
+          b.setAttribute("aria-label", `${e.label}: ${e.title}, ${plural(e.people, "player")}`);
+          b.append(el("span", "", e.label), el("small", "", String(e.people)));
+          b.addEventListener("click", () => choose(e.key, true));
+          box.append(b);
+        }
+      });
+    }
+
+    function countBy(list, pick) {
+      const m = new Map();
+      for (const p of list) m.set(pick(p), (m.get(pick(p)) || 0) + 1);
+      return [...m].map(([value, count]) => ({ value, count }));
+    }
+
+    function setOptions(key, first, options) {
+      const select = $(FILTERS[key]);
+      const sig = JSON.stringify(options);
+      if (select.dataset.sig !== sig) {
+        select.dataset.sig = sig;
+        select.textContent = "";
+        select.append(new Option(first, ""));
+        for (const o of options) select.append(new Option(o.label, o.value));
+      }
+      if (S[key] && !options.some((o) => o.value === S[key])) S[key] = ""; // the choice no longer exists in the data
+    }
+
+    function fillOptions() {
+      if (!EVERY.length) return; // keep saved choices until there is data to check them against
+      setOptions("session", "All sessions", SESSIONS.map((s) => ({
+        value: s.name,
+        label: s.parsed ? `${s.weekday} ${s.monthShort} ${s.day} · ${s.time} · ${s.group}` : s.title,
+      })));
+      setOptions("year", "All years", countBy(ALL, (p) => p.birthYear || BLANK)
+        .sort((a, b) => a.value.localeCompare(b.value, undefined, { numeric: true }))
+        .map((r) => ({ value: r.value, label: r.value === BLANK ? "No birth year" : r.value })));
+      setOptions("pos", "Any position", GROUPS.filter((g) => ALL.some((p) => p.group === g.key)).map((g) => ({ value: g.key, label: g.label })));
+      setOptions("league", "Any league", countBy(ALL, (p) => p.league || BLANK)
+        .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value))
+        .map((r) => ({ value: r.value, label: r.value === BLANK ? "No answer" : r.value })));
+      const areas = BOROUGHS.filter((b) => ALL.some((p) => p.area === b)).map((b) => ({ value: b, label: b }));
+      if (ALL.some((p) => !p.nyc)) areas.push({ value: OUTSIDE, label: "Outside New York City" });
+      setOptions("area", "Anywhere", areas);
+    }
+
+    // ---------- filter and sort ----------
+
+    function matches(p) {
+      if (S.session && p.session !== S.session) return false;
+      if (S.year && (S.year === BLANK ? p.birthYear : p.birthYear !== S.year)) return false;
+      if (S.pos && p.group !== S.pos) return false;
+      if (S.league && (S.league === BLANK ? p.league : p.league !== S.league)) return false;
+      if (S.area && (S.area === OUTSIDE ? p.nyc : p.area !== S.area)) return false;
+      if (S.club === "club" && p.clubStatus !== "club") return false;
+      if (S.club === "none" && p.clubStatus !== "none" && p.clubStatus !== "between") return false;
+      if (S.recent && !(p.regDate >= cutoff(Number(S.recent)))) return false;
+      if (S.q) for (const word of S.q.toLowerCase().split(/\s+/)) {
+        if (word.length > 1 && word[0] === "#") { if (p.num.toLowerCase() !== word.slice(1)) return false; } // #12 finds tryout number 12
+        else if (word && !p.blob.includes(word)) return false;
+      }
+      return true;
+    }
+
+    const text = (a, b) => a.localeCompare(b, undefined, { sensitivity: "base", numeric: true });
+    const CLUB_RANK = { club: 0, between: 1, none: 2, blank: 3 };
+    const COMPARE = {
+      num: (a, b) => a.sess.order - b.sess.order || a.numRank - b.numRank || a.numVal - b.numVal || text(a.num, b.num), // numbers start again in each session
+      player: (a, b) => text(a.sortName, b.sortName),
+      born: (a, b) => Number(a.birthYear) - Number(b.birthYear),
+      pos: (a, b) => GROUP_INDEX[a.group] - GROUP_INDEX[b.group] || text(a.codes1.join(), b.codes1.join()),
+      club: (a, b) => CLUB_RANK[a.clubStatus] - CLUB_RANK[b.clubStatus] || text(a.club, b.club),
+      league: (a, b) => (a.league ? 0 : 1) - (b.league ? 0 : 1) || text(a.league, b.league),
+      session: (a, b) => a.sess.order - b.sess.order || text(a.sess.name, b.sess.name),
+      area: (a, b) => (a.nyc ? 0 : 1) - (b.nyc ? 0 : 1) || text(a.area, b.area),
+      reg: (a, b) => (a.regStamp < b.regStamp ? -1 : a.regStamp > b.regStamp ? 1 : 0),
+    };
+
+    function render() {
+      VIEW = ALL.filter(matches);
+      const by = COMPARE[S.sort] || COMPARE.player;
+      VIEW.sort((a, b) => by(a, b) * S.dir || text(a.sortName, b.sortName));
+      for (const [key, id] of Object.entries(FILTERS)) {
+        const input = $(id);
+        if (input.value !== S[key]) input.value = S[key];
+        input.classList.toggle("on", !!S[key]);
+      }
+      const filtered = Object.keys(FILTERS).some((k) => S[k]);
+      $("count").textContent = !ALL.length ? "" : filtered ? `Showing ${VIEW.length} of ${plural(ALL.length, "player")}` : plural(ALL.length, "player");
+      $("clear").hidden = !filtered;
+      $("xlsx").disabled = $("printBtn").disabled = !VIEW.length;
+      for (const tile of document.querySelectorAll(".tile")) tile.setAttribute("aria-pressed", String(tile.dataset.session === S.session));
+      drawPanels();
+      drawRows();
+      drawState();
+    }
+
+    // ---------- header ----------
+
+    function drawHeader() {
+      const people = new Set(ALL.map((p) => p.id || p.key));
+      $("total").textContent = ALL.length ? String(people.size) : EVERY.length ? "0" : "–";
+      $("title").textContent = EVENT.title;
+      const programs = [...new Set(ALL.map((p) => p.program).filter(Boolean))];
+      $("eyebrow").textContent = "Downtown United Soccer Club" + (programs.length === 1 ? ` · ${programs[0]}` : "");
+
+      const parts = [];
+      if (ALL.length > people.size) parts.push(plural(ALL.length, "registration"));
+      if (SESSIONS.length) {
+        const venues = [...new Set(SESSIONS.map((s) => s.venue || ""))];
+        parts.push(plural(SESSIONS.length, "session") + (venues.length === 1 && venues[0] ? ` at ${venues[0]}` : ""));
+      }
+      if (ALL.length) {
+        const recent = ALL.filter((p) => p.regDate >= cutoff(2)).length;
+        if (recent < ALL.length) parts.push(recent ? `${recent} signed up today or yesterday` : "No sign-ups today or yesterday");
+      }
+      $("sub").textContent = parts.join(" · ") || "Registered players";
+
+      const fresh = $("fresh");
+      fresh.textContent = "";
+      const changed = META && META.changedAt ? new Date(META.changedAt) : null;
+      if (changed && !isNaN(changed)) fresh.append(el("span", "", `Roster last changed ${fmtDateTime(changed)}`));
+      const newest = ALL.map((p) => p.regDate).filter(Boolean).sort().pop();
+      if (newest) fresh.append(el("span", "", `Newest sign-up ${fmtDay(newest)}`));
+      if (!fresh.childNodes.length) fresh.textContent = "No players in the roster yet";
+    }
+
+    // ---------- session tiles ----------
+
+    function drawTiles() {
+      keepFocus(() => {
+        const box = $("tiles");
+        const sameVenue = new Set(SESSIONS.map((s) => s.venue || "")).size === 1;
+        box.textContent = "";
+        for (const s of SESSIONS) {
+          const here = ALL.filter((p) => p.session === s.name);
+          const tile = el("button", "tile");
+          tile.type = "button";
+          tile.dataset.session = s.name;
+          tile.dataset.fk = `tile:${s.name}`;
+          tile.setAttribute("aria-pressed", String(S.session === s.name));
+
+          const cal = el("span", "cal");
+          cal.append(el("span", "mon", s.parsed ? s.monthShort : "Date"), el("span", "day", s.parsed ? String(s.day) : "–"));
+          const info = el("span", "info");
+          info.append(el("span", "when", s.parsed ? `${s.weekday ? s.weekday + " · " : ""}${s.time}` : s.title));
+          if (s.parsed) info.append(el("span", "who", sameVenue ? s.group : `${s.group} · ${s.venue}`)); // one shared venue is named in the header instead
+          const num = el("span", "num");
+          num.append(el("strong", "", String(here.length)), here.length === 1 ? "player" : "players");
+
+          const seg = el("span", "seg");
+          const said = [];
+          for (const g of GROUPS) {
+            const n = here.filter((p) => p.group === g.key).length;
+            if (!n) continue;
+            const part = el("i");
+            part.style.flex = `${n} 1 0`;
+            part.style.setProperty("--c", g.color);
+            part.dataset.tip = `${g.label}: ${n} of ${here.length} (${Math.round((n / here.length) * 100)}%)`;
+            seg.append(part);
+            said.push(`${g.label} ${n}`);
+          }
+          seg.setAttribute("role", "img");
+          seg.setAttribute("aria-label", `Primary positions: ${said.join(", ")}`);
+
+          tile.append(cal, info, num, seg);
+          tile.addEventListener("click", () => { S.session = S.session === s.name ? "" : s.name; render(); });
+          box.append(tile);
+        }
+      });
+    }
+
+    // ---------- breakdown panels ----------
+
+    function panel(id, key, rows) {
+      const box = $(id);
+      box.textContent = "";
+      if (!rows.length) { box.append(el("p", "none", ALL.length ? "No players match." : "Nothing loaded yet.")); return; }
+      const max = Math.max(...rows.map((r) => r.count));
+      for (const r of rows) {
+        const row = el("button", "brow");
+        row.type = "button";
+        row.dataset.fk = `${key}:${r.value}`;
+        row.setAttribute("aria-pressed", String(S[key] === r.value));
+        row.dataset.tip = `${r.label}: ${r.count} of ${VIEW.length} shown (${Math.round((r.count / VIEW.length) * 100)}%). Select to ${S[key] === r.value ? "clear this filter" : "filter"}.`;
+        const lab = el("span", "lab");
+        if (r.color) { const sw = el("i", "sw"); sw.style.setProperty("--c", r.color); lab.append(sw); }
+        lab.append(el("b", "", r.label));
+        const track = el("span", "track");
+        const bar = el("i");
+        bar.style.width = `${((r.count / max) * 100).toFixed(1)}%`;
+        if (r.color) bar.style.setProperty("--c", r.color);
+        track.append(bar);
+        row.append(lab, track, el("span", "val", String(r.count)));
+        row.addEventListener("click", () => { S[key] = S[key] === r.value ? "" : r.value; render(); });
+        box.append(row);
+      }
+    }
+
+    function drawPanels() {
+      keepFocus(() => {
+        panel("p-pos", "pos", GROUPS
+          .map((g) => ({ value: g.key, label: g.label, color: g.color, count: VIEW.filter((p) => p.group === g.key).length }))
+          .filter((r) => r.count));
+        panel("p-year", "year", countBy(VIEW, (p) => p.birthYear || BLANK)
+          .sort((a, b) => a.value.localeCompare(b.value, undefined, { numeric: true }))
+          .map((r) => ({ ...r, label: r.value === BLANK ? "No birth year" : r.value })));
+        panel("p-league", "league", countBy(VIEW, (p) => p.league || BLANK)
+          .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value))
+          .map((r) => ({ ...r, label: r.value === BLANK ? "No answer" : r.value })));
+        panel("p-area", "area", countBy(VIEW, (p) => (p.nyc ? p.area : OUTSIDE))
+          .sort((a, b) => (a.value === OUTSIDE) - (b.value === OUTSIDE) || b.count - a.count)
+          .map((r) => ({ ...r, label: r.value === OUTSIDE ? "Outside New York City" : r.value })));
+      });
+    }
+
+    // ---------- the table ----------
+
+    function chip(code) {
+      const c = el("span", "pos");
+      const dot = el("i");
+      dot.style.setProperty("--c", GROUPS[GROUP_INDEX[L.CODE_GROUP[code]]].color);
+      c.append(dot, code);
+      return c;
+    }
+
+    function rowFor(p) {
+      const tr = el("tr", "row");
+
+      const player = el("td", "c-player");
+      const name = el("button", "name");
+      name.type = "button";
+      name.dataset.fk = `row:${p.key}`;
+      name.setAttribute("aria-expanded", "false");
+      if (p.last && p.first) name.append(el("span", "ln", `${p.last},`), el("span", "fn", p.first));
+      else name.append(el("span", "ln", p.last || p.first || "No name given"));
+      name.addEventListener("click", () => toggle(p, tr, name));
+      player.append(name);
+      if (!p.completed || !p.waiverSigned) {
+        const flags = el("div", "flags");
+        if (!p.completed) flags.append(el("span", "tag alert", `Registration ${p.status.toLowerCase()}`));
+        if (!p.waiverSigned) flags.append(el("span", "tag alert", "Waiver not signed"));
+        player.append(flags);
+      }
+
+      const num = el("td", "c-num");
+      if (!p.num) num.append(el("span", "muted", "–"));
+      else if (p.numDup) { const twice = el("span", "dup", p.num); twice.title = "Another player in this session has the same number"; twice.setAttribute("aria-label", `${p.num}, repeated in this session`); num.append(twice); }
+      else num.textContent = p.num;
+
+      const born = el("td", "c-born", p.birthYear || "–");
+
+      const pos = el("td", "c-pos");
+      if (p.codes1.length) {
+        const chips = el("div", "chips");
+        for (const c of p.codes1.slice(0, 3)) chips.append(chip(c));
+        pos.append(chips);
+      } else pos.append(el("span", "muted", p.pos1 || "–"));
+      if (p.codes2.length) pos.append(el("small", "", `Also ${p.codes2.join(", ")}`));
+
+      const club = el("td", "c-club");
+      club.dataset.label = "Club:";
+      if (p.clubStatus === "none") club.append(el("span", "muted", "No current club"));
+      else if (p.clubStatus === "blank") club.append(el("span", "muted", "–"));
+      else {
+        club.append(el("span", "", p.club));
+        if (p.clubStatus === "between") club.append(" ", el("span", "tag", "Not on a team now"));
+      }
+
+      const cell = (cls, label, value) => { const td = el("td", cls, value || "–"); td.dataset.label = label; return td; };
+      const reg = cell("c-reg", "Signed up:", fmtDay(p.regDate));
+      if (p.regDate >= cutoff(2)) reg.append(" ", el("span", "tag new", "New"));
+
+      tr.append(num, player, born, pos, club, cell("c-league", "League:", p.league), cell("c-session", "Session:", p.sess.title), cell("c-area", "From:", p.area), reg);
+      return tr;
+    }
+
+    function detailFor(p) {
+      const tr = el("tr", "detail");
+      const td = el("td");
+      td.colSpan = 9;
+      const dl = el("dl", "dl");
+      const add = (label, value) => {
+        const box = el("div");
+        box.append(el("dt", "", label), el("dd", "", value));
+        dl.append(box);
+      };
+      add("Tryout number", p.num ? `${p.num}${p.numDup ? " · repeated in this session" : ""}` : "None yet");
+      add("Positions, as written", `${p.pos1 || "No answer"}${p.pos2 ? ` · second choice: ${p.pos2}` : ""}`);
+      add("Club and team now", p.club || "No answer");
+      add("League", p.league || "No answer");
+      add("Session", p.session || "No session named");
+      add("Signed up", fmtDay(p.regDate, true) || "No date");
+      td.append(dl);
+      tr.append(td);
+      return tr;
+    }
+
+    function toggle(p, tr, name) {
+      const at = S.open.indexOf(p.key);
+      if (at >= 0) {
+        S.open.splice(at, 1);
+        if (tr.nextElementSibling && tr.nextElementSibling.classList.contains("detail")) tr.nextElementSibling.remove();
+      } else {
+        S.open.push(p.key);
+        tr.after(detailFor(p));
+      }
+      tr.classList.toggle("open", at < 0);
+      name.setAttribute("aria-expanded", String(at < 0));
+    }
+
+    function drawRows() {
+      keepFocus(() => {
+        const body = $("rows");
+        const open = new Set(S.open);
+        const frag = document.createDocumentFragment();
+        for (const p of VIEW) {
+          const tr = rowFor(p);
+          frag.append(tr);
+          if (open.has(p.key)) {
+            tr.classList.add("open");
+            tr.querySelector(".name").setAttribute("aria-expanded", "true");
+            frag.append(detailFor(p));
+          }
+        }
+        body.textContent = "";
+        body.append(frag);
+      });
+      $("table-wrap").hidden = !VIEW.length;
+      for (const th of document.querySelectorAll("#roster th")) {
+        const key = th.firstElementChild.dataset.sort;
+        th.setAttribute("aria-sort", key !== S.sort ? "none" : S.dir > 0 ? "ascending" : "descending");
+      }
+    }
+
+    function drawState() {
+      const msg = !EVERY.length ? "No players in the roster yet." : !ALL.length ? "No players on this list yet." : !VIEW.length ? "No players match these filters." : "";
+      const box = $("state");
+      box.hidden = !msg;
+      box.textContent = msg;
+    }
+
+    // ---------- Excel and print: the players shown, in the order shown ----------
+
+    const sessionLong = (s) => (s.parsed ? `${s.weekday} ${s.monthShort} ${s.day} · ${s.time} · ${s.group}` : s.title);
+    // A worksheet's name holds at most 31 characters and no colon: "10:30–11:45am" is written "10.30–11.45am", or only its start when the whole would not fit.
+    const sheetName = (s) => {
+      if (!s.parsed) return s.title;
+      const time = s.time.replace(/:/g, "."), whole = `${s.monthShort} ${s.day} ${time} ${s.group}`;
+      return whole.length <= 31 ? whole : `${s.monthShort} ${s.day} ${time.split("–")[0]} ${s.group}`;
+    };
+    const firstPos = (p) => p.codes1.join(", ") || p.pos1;
+    const secondPos = (p) => p.codes2.join(", ") || (L.parsePositions(p.pos2).length ? "" : p.pos2);
+
+    // A small .xlsx writer. An .xlsx file is a zip of XML parts; the parts are stored without compression, which every
+    // spreadsheet program opens. This page's security policy allows no outside script, so the writer lives here.
+    const CRC = (() => {
+      const table = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; table[n] = c >>> 0; }
+      return (u8) => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = table[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+    })();
+    function zip(files) { // [[name, text]] -> Blob
+      const parts = [], central = [], now = new Date();
+      const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1), date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+      let offset = 0;
+      for (const [name, body] of files) {
+        const n = enc.encode(name), data = enc.encode(body), crc = CRC(data);
+        const head = new DataView(new ArrayBuffer(30)), dir = new DataView(new ArrayBuffer(46));
+        head.setUint32(0, 0x04034b50, true); head.setUint16(4, 20, true); head.setUint16(6, 0x0800, true); head.setUint16(10, time, true); head.setUint16(12, date, true);
+        head.setUint32(14, crc, true); head.setUint32(18, data.length, true); head.setUint32(22, data.length, true); head.setUint16(26, n.length, true);
+        dir.setUint32(0, 0x02014b50, true); dir.setUint16(4, 20, true); dir.setUint16(6, 20, true); dir.setUint16(8, 0x0800, true); dir.setUint16(12, time, true); dir.setUint16(14, date, true);
+        dir.setUint32(16, crc, true); dir.setUint32(20, data.length, true); dir.setUint32(24, data.length, true); dir.setUint16(28, n.length, true); dir.setUint32(42, offset, true);
+        parts.push(new Uint8Array(head.buffer), n, data); central.push(new Uint8Array(dir.buffer), n);
+        offset += 30 + n.length + data.length;
+      }
+      const end = new DataView(new ArrayBuffer(22)), size = central.reduce((sum, u) => sum + u.length, 0);
+      end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, size, true); end.setUint32(16, offset, true);
+      return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    }
+    const xml = (v) => String(v).replace(/[^\x09\x0A\x0D\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const column = (i) => { let name = ""; for (let n = i + 1; n > 0; n = Math.floor((n - 1) / 26)) name = String.fromCharCode(65 + ((n - 1) % 26)) + name; return name; };
+    const asNumber = (v) => (/^\d{1,9}$/.test(v) ? Number(v) : v);
+    const asDay = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? { day: Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000) + 25569 } : iso || ""; };
+    /** One worksheet. Every text cell is written as text, so a name that starts with = is never read as a formula. */
+    function sheetXml(cols, rows) {
+      const cell = (v, r, c) => {
+        const ref = column(c) + r;
+        if (r === 1) return `<c r="${ref}" s="1" t="inlineStr"><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
+        if (v === "" || v == null) return "";
+        if (typeof v === "number") return `<c r="${ref}"><v>${v}</v></c>`;
+        if (typeof v === "object") return `<c r="${ref}" s="2"><v>${v.day}</v></c>`;
+        return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
+      };
+      const all = [cols.map((c) => c.h), ...rows], last = column(cols.length - 1) + all.length;
+      return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        + '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' + `<dimension ref="A1:${last}"/>`
+        + '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+        + `<cols>${cols.map((c, i) => `<col min="${i + 1}" max="${i + 1}" width="${c.w}" customWidth="1"/>`).join("")}</cols>`
+        + `<sheetData>${all.map((row, r) => `<row r="${r + 1}">${row.map((v, c) => cell(v, r + 1, c)).join("")}</row>`).join("")}</sheetData>`
+        + `<autoFilter ref="A1:${last}"/>`
+        + '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
+    }
+    function workbook(sheets) { // [{name, cols, rows}] -> Blob
+      const used = new Set();
+      const names = sheets.map((sh, i) => {
+        let name = sh.name.replace(/[\[\]:*?\/\\]/g, " ").replace(/\s+/g, " ").replace(/^'+|'+$/g, "").trim().slice(0, 31).trim() || `Sheet ${i + 1}`;
+        for (let n = 2; used.has(name.toLowerCase()); n++) name = `${name.slice(0, 28).trim()} ${n}`;
+        used.add(name.toLowerCase());
+        return name;
+      });
+      const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main", rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", pkg = "http://schemas.openxmlformats.org/package/2006/relationships";
+      const files = [
+        ["[Content_Types].xml", `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>`
+          + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+          + sheets.map((sh, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("") + "</Types>"],
+        ["_rels/.rels", `${head}<Relationships xmlns="${pkg}"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+        ["xl/workbook.xml", `${head}<workbook xmlns="${main}" xmlns:r="${rel}"><sheets>${names.map((name, i) => `<sheet name="${xml(name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets>`
+          + `<definedNames>${names.map((name, i) => `<definedName name="_xlnm.Print_Titles" localSheetId="${i}">${xml(`'${name.replace(/'/g, "''")}'!$1:$1`)}</definedName>`).join("")}</definedNames></workbook>`],
+        ["xl/_rels/workbook.xml.rels", `${head}<Relationships xmlns="${pkg}">${sheets.map((sh, i) => `<Relationship Id="rId${i + 1}" Type="${rel}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length + 1}" Type="${rel}/styles" Target="styles.xml"/></Relationships>`],
+        ["xl/styles.xml", `${head}<styleSheet xmlns="${main}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>`
+          + '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF023471"/><bgColor indexed="64"/></patternFill></fill></fills>'
+          + '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+          + '<cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>'
+          + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+        ...sheets.map((sh, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheetXml(sh.cols, sh.rows)]),
+      ];
+      return zip(files);
+    }
+
+    /** The players shown as an Excel workbook: one sheet in the order on screen, then a check-in sheet for each session in tryout-number order. */
+    function exportXlsx() {
+      if (!VIEW.length) return;
+      const shared = (p) => [asNumber(p.birthYear), firstPos(p), secondPos(p), p.club, p.league, p.area];
+      const sheets = [{
+        name: "Players shown",
+        cols: [{ h: "Session", w: 34 }, { h: "Tryout #", w: 10 }, { h: "Last name", w: 20 }, { h: "First name", w: 16 }, { h: "Birth year", w: 11 }, { h: "Position", w: 16 }, { h: "Second position", w: 17 },
+          { h: "Club and team now", w: 36 }, { h: "League", w: 16 }, { h: "Home area", w: 20 }, { h: "Signed up", w: 12 }],
+        rows: VIEW.map((p) => [sessionLong(p.sess), asNumber(p.num), p.last, p.first, ...shared(p), asDay(p.regDate)]),
+      }];
+      for (const s of SESSIONS) {
+        const list = VIEW.filter((p) => p.sess === s).sort((a, b) => COMPARE.num(a, b) || text(a.sortName, b.sortName));
+        if (!list.length) continue;
+        sheets.push({
+          name: sheetName(s),
+          cols: [{ h: "Tryout #", w: 10 }, { h: "Last name", w: 20 }, { h: "First name", w: 16 }, { h: "Birth year", w: 11 }, { h: "Position", w: 16 }, { h: "Second position", w: 17 },
+            { h: "Club and team now", w: 36 }, { h: "League", w: 16 }, { h: "Home area", w: 20 }, { h: "Checked in", w: 12 }, { h: "Notes", w: 32 }],
+          rows: list.map((p) => [asNumber(p.num), p.last, p.first, ...shared(p), "", ""]),
+        });
+      }
+      const link = el("a");
+      link.href = URL.createObjectURL(workbook(sheets));
+      link.download = `DUSC ${EVENT.title} players ${L.isoDay(new Date())}.xlsx`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    }
+
+    /** Check-in sheets for the printer: the players shown, one session to a page, in the order on screen. */
+    function buildPrint() {
+      const box = $("print");
+      box.textContent = "";
+      document.documentElement.classList.toggle("has-print", VIEW.length > 0);
+      if (!VIEW.length) return;
+      const filtered = Object.keys(FILTERS).some((k) => S[k]);
+      const changed = META && META.changedAt ? new Date(META.changedAt) : null;
+      const stamp = `Printed ${fmtDateTime(new Date())}` + (changed && !isNaN(changed) ? ` · list last changed ${fmtDateTime(changed)}` : "");
+      for (const s of SESSIONS) {
+        const list = VIEW.filter((p) => p.sess === s);
+        if (!list.length) continue;
+        const sheet = el("section", "psheet"), head = el("div", "phead"), crest = el("img"), words = el("div");
+        crest.src = "dusc-logo.svg";
+        crest.alt = "";
+        words.append(el("h1", "", `${EVENT.title} · ${sessionLong(s)}`),
+          el("p", "", `${plural(list.length, "player")}${filtered ? ", filtered list" : ""}${s.venue ? ` · ${s.venue}` : ""} · ${stamp}`));
+        head.append(crest, words);
+        const table = el("table", "ptable"), top = el("thead"), titles = el("tr"), body = el("tbody");
+        for (const [cls, label] of [["n", "No."], ["pl", "Player"], ["by", "Born"], ["po", "Position"], ["", "Club and team now"], ["in", "In"], ["nt", "Notes"]]) { const th = el("th", cls, label); th.scope = "col"; titles.append(th); }
+        top.append(titles);
+        for (const p of list) {
+          const tr = el("tr"), tick = el("td", "in");
+          tick.append(el("span", "box"));
+          tr.append(el("td", "n", p.num), el("td", "pl", p.last && p.first ? `${p.last}, ${p.first}` : p.last || p.first || "No name given"), el("td", "by", p.birthYear),
+            el("td", "po", firstPos(p)), el("td", "", p.clubStatus === "none" ? "No current club" : p.club), tick, el("td", "nt"));
+          body.append(tr);
+        }
+        table.append(top, body);
+        sheet.append(head, table);
+        box.append(sheet);
+      }
+    }
+
+    // ---------- controls ----------
+
+    function bind() {
+      for (const [key, id] of Object.entries(FILTERS)) {
+        $(id).addEventListener(key === "q" ? "input" : "change", (e) => { S[key] = e.target.value.trim() ? e.target.value : ""; render(); });
+      }
+      $("xlsx").addEventListener("click", exportXlsx);
+      window.addEventListener("hashchange", () => { const key = fromHash(); if (key && key !== S.ev) choose(key, true); });
+      $("printBtn").addEventListener("click", () => { buildPrint(); window.print(); });
+      window.addEventListener("beforeprint", buildPrint);   // the browser's own Print command gets the same sheets
+      $("clear").addEventListener("click", () => {
+        for (const key of Object.keys(FILTERS)) S[key] = "";
+        render();
+        $("q").focus();
+      });
+      for (const b of document.querySelectorAll("#roster th button")) {
+        b.addEventListener("click", () => {
+          if (S.sort === b.dataset.sort) S.dir = -S.dir;
+          else { S.sort = b.dataset.sort; S.dir = S.sort === "reg" ? -1 : 1; } // newest sign-ups first
+          render();
+        });
+      }
+
+      // one shared tooltip for the bar segments and breakdown rows
+      const tip = el("div", "tip");
+      tip.hidden = true;
+      tip.setAttribute("role", "tooltip");
+      document.body.append(tip);
+      const show = (target) => {
+        tip.textContent = target.dataset.tip;
+        tip.hidden = false;
+        const r = target.getBoundingClientRect();
+        const w = tip.offsetWidth, h = tip.offsetHeight;
+        tip.style.left = `${Math.max(8, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 8))}px`;
+        tip.style.top = `${r.top - h - 8 < 8 ? r.bottom + 8 : r.top - h - 8}px`;
+      };
+      const hide = () => { tip.hidden = true; };
+      const tipped = (e) => (e.target instanceof Element ? e.target.closest("[data-tip]") : null);
+      document.addEventListener("pointerover", (e) => { const t = tipped(e); if (t) show(t); else hide(); });
+      document.addEventListener("focusin", (e) => { const t = tipped(e); if (t) show(t); else hide(); });
+      document.addEventListener("focusout", hide);
+      document.addEventListener("pointerdown", hide);
+      document.addEventListener("scroll", hide, true);
+    }
+    return { load: ingest, bind };
+  })();
+
+  // ---- the page
+  const when = (iso) => { try { return new Date(iso).toLocaleString(undefined, {year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}); } catch (e) { return ''; } };
+  const keep = () => { try { sessionStorage.setItem(KEPT, JSON.stringify({role: SESSION.role, key: b64(SESSION.key), iv: VAULT.content.iv})); } catch (e) { /* private window: ask again next time */ } };
+  const forget = () => { try { sessionStorage.removeItem(KEPT); } catch (e) { /* nothing kept */ } };
+  const roster = (plainBytes) => {
+    const p = JSON.parse(dec.decode(plainBytes));
+    if (!p || !Array.isArray(p.players)) throw new Error('data');
+    return p;
+  };
+  const draw = (data) => { Board.load(data, VAULT.dataUpdated); };
+  const status = () => {
+    const s = VAULT.slots.directors;
+    el('dirStatus').textContent = s ? 'A directors\' password is set. Last changed ' + when(s.set) + '.' : 'No directors\' password yet. Only your admin password opens this page.';
+    el('dirOff').hidden = !s; el('dirOff').textContent = 'Turn off directors\' access'; el('dirOff').dataset.sure = '';
+    const t = token(), lock = boardLock();
+    el('tokenStatus').textContent = t ? 'Your GitHub token is ready for this visit, so saving works. It is dropped when you lock, reload or close this page.'
+      : lock ? 'To save, unlock your GitHub token with the Action Board passcode, or paste a token.'
+      : 'To save, paste your GitHub token. This device has not been set up on the Action Board, so there is no stored token to unlock.';
+    el('passBox').hidden = !!t || !lock; el('tokenBox').hidden = !!t;
+  };
+  const show = (session) => {
+    const data = roster(session.plain);
+    SESSION = session;
+    el('gate').hidden = true; el('app').hidden = false;
+    el('adminOpen').hidden = session.role !== 'admin';
+    el('role').textContent = session.role === 'admin' ? 'Admin access.' : 'Directors\' access.';
+    draw(data);
+  };
+  let checked = Date.now();
+  const adopt = async (v) => {      // take a newer locked file with the key pair this visit already holds; false when this visit cannot open it
+    if (!SESSION || !SESSION.priv) return false;
+    const slot = v.slots[SESSION.role]; if (!slot || slot.pk !== SESSION.pk) return false;
+    const key = await unwrap(SESSION.priv, slot.wk), bytesNow = await openContent(v, key), data = roster(bytesNow);
+    VAULT = v; SESSION.key = key; SESSION.plain = bytesNow; keep(); draw(data);
+    return true;
+  };
+  const refresh = async () => {      // a tab left open picks up the next update without asking for the password again
+    if (!SESSION || !SESSION.priv) return;
+    try { const v = await loadVault(); if (v.content.iv !== VAULT.content.iv) await adopt(v); } catch (e) { /* keep what is on screen */ }
+  };
+  const busy = (btn, on, label) => { btn.disabled = on; if (label) btn.textContent = label; };
+  const act = async (btn, idle, working, change, message, done) => {
+    busy(btn, true, working); say('dirMsg', '');
+    try { await save(change, message); say('dirMsg', done, 'good'); el('dirPw').value = ''; status(); watch(); }
+    catch (e) {
+      const needsToken = !!e && (e.code === 'token' || e.code === 401);
+      if (e && e.code === 401) { REFUSED = token(); TOKEN = null; }      // a token GitHub turned down is not offered again in this visit
+      say('dirMsg', why(e), 'bad'); status();
+      if (needsToken) { say('tokenMsg', 'Add your token here, then press the save button above again.'); el(el('passBox').hidden ? 'token' : 'pass').focus(); }
+    }
+    busy(btn, false, idle);
+  };
+
+  if (!(window.crypto && crypto.subtle)) { say('gateMsg', 'This browser cannot open the page. Try a current version of Chrome, Safari, Edge or Firefox.', 'bad'); return; }
+  Board.bind();
+  el('lock').addEventListener('click', async () => { forget(); await device.drop(); location.reload(); });
+  el('adminOpen').addEventListener('click', () => { const a = el('admin'); a.hidden = !a.hidden; if (!a.hidden) { status(); a.scrollIntoView({behavior: 'smooth', block: 'start'}); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden || !SESSION || Date.now() - checked < 10 * 60 * 1000) return; checked = Date.now(); refresh(); });
+  el('dirSuggest').addEventListener('click', () => { const a = 'abcdefghjkmnpqrstuvwxyz23456789', r = rand(15); let s = ''; for (let i = 0; i < 15; i++) { s += a[r[i] % a.length]; if (i % 5 === 4 && i < 14) s += '-'; } el('dirPw').value = s; });
+  el('dirSave').addEventListener('click', () => {
+    const pw = plain(el('dirPw').value);
+    if (pw.length < 12) { say('dirMsg', 'Use at least 12 characters.', 'bad'); return; }
+    act(el('dirSave'), 'Save directors\' password', 'Saving', {directors: pw}, 'Talent ID board: set the directors\' password', 'Saved and checked: this password opens the page. Give it to the directors. The old one stops, and your admin password has not changed.');
+  });
+  el('dirOff').addEventListener('click', () => {
+    const b = el('dirOff');
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Press again to turn it off'; return; }
+    act(b, 'Turn off directors\' access', 'Saving', {directors: null}, 'Talent ID board: turn off directors\' access', 'Directors\' access is off. Only your admin password opens this page now.');
+  });
+  el('tokenSave').addEventListener('click', () => {
+    const t = el('token').value.replace(/\s/g, ''); if (!t) return;
+    TOKEN = t; REFUSED = null; el('token').value = ''; status(); say('dirMsg', ''); say('tokenMsg', 'Token ready for this visit. Now press the save button above.', 'good');
+  });
+  el('passGo').addEventListener('click', async () => {
+    const pass = el('pass').value; if (!pass) return;
+    busy(el('passGo'), true, 'Unlocking'); say('tokenMsg', '');
+    let t = ''; try { t = await openBoardLock(pass); } catch (e) { t = ''; }
+    busy(el('passGo'), false, 'Unlock the token');
+    if (!t) { say('tokenMsg', 'That passcode did not unlock the token on this device. Try again, or paste a token.', 'bad'); el('pass').select(); return; }
+    el('pass').value = '';
+    if (t === REFUSED) { say('tokenMsg', 'GitHub no longer accepts the token stored on this device. Paste a working one below, and set the Action Board up again with it.', 'bad'); el('passBox').hidden = true; return; }
+    TOKEN = t; status(); say('dirMsg', ''); say('tokenMsg', 'Token unlocked for this visit. Now press the save button above.', 'good');
+  });
+  for (const [box, btn] of [['pass', 'passGo'], ['token', 'tokenSave'], ['dirPw', 'dirSave']]) el(box).addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); el(btn).click(); } });
+  el('gateForm').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (!VAULT) return;
+    busy(el('go'), true, 'Opening'); say('gateMsg', '');
+    let s;
+    try { s = await unlock(el('pw').value); }
+    catch (e) { say('gateMsg', 'That password did not open it. Check for a typo and try again. A password saved in the last minute or two may not be live yet: reload and try once more.', 'bad'); busy(el('go'), false, 'Open'); el('pw').select(); return; }
+    try { el('pw').value = ''; show(s); keep(); if (el('remember').checked) await device.put({role: s.role, pk: s.pk, priv: s.priv}); }
+    catch (e) { say('gateMsg', 'The page opened but could not be drawn. Reload and try again.', 'bad'); busy(el('go'), false, 'Open'); }
+  });
+  (async () => {
+    try { VAULT = await loadVault(); } catch (e) { say('gateMsg', 'The page could not load. Check the connection and reload.', 'bad'); return; }
+    if (VAULT.dataUpdated) { el('gateDate').textContent = 'Roster last changed ' + when(VAULT.dataUpdated) + '.'; el('gateDate').hidden = false; }
+    let kept = null;
+    try { kept = JSON.parse(sessionStorage.getItem(KEPT) || 'null'); } catch (e) { kept = null; }
+    const rec = await device.get();
+    const mine = rec && rec.priv && VAULT.slots[rec.role] && VAULT.slots[rec.role].pk === rec.pk ? rec : null;
+    if (rec && !mine) await device.drop();
+    if (kept && kept.iv === VAULT.content.iv && ROLES.includes(kept.role)) {
+      try { const key = bytes(kept.key); show({role: kept.role, key, plain: await openContent(VAULT, key), priv: mine && mine.role === kept.role ? mine.priv : null, pk: mine ? mine.pk : null}); return; } catch (e) { forget(); }
+    }
+    if (mine) {
+      try { const key = await unwrap(mine.priv, VAULT.slots[mine.role].wk); show({role: mine.role, key, priv: mine.priv, pk: mine.pk, plain: await openContent(VAULT, key)}); keep(); return; } catch (e) { await device.drop(); }
+    }
+    busy(el('go'), false); el('pw').focus();
+  })();
+})();
+</script>
+</body>
+</html>
